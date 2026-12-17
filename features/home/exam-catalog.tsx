@@ -1,7 +1,7 @@
 'use client';
 import { NativeSelect } from "@/shared/components/ui/native-select";
 import { useState } from 'react';
-import { CatalogBanner } from './catalog-banner';
+import { CatalogBanner, preloadIllustration } from './catalog-banner';
 import { Button } from '@/shared/components/ui/button';
 import { exams } from '../catalog';
 import { useStats } from '../statistics/client';
@@ -38,6 +38,8 @@ export function ExamCatalog() {
               key={subject}
               variant="outline"
               aria-pressed={filters.subject === subject}
+              onPointerEnter={() => preloadIllustration(subject)}
+              onFocus={() => preloadIllustration(subject)}
               onClick={() => {
                 setFilters({ subject: filters.subject === subject ? '' : subject, year: '' });
               }}

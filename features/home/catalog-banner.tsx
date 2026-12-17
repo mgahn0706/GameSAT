@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { preload } from 'react-dom';
 import { ExamThumbnail, type Listing } from './exam-listings';
 import styles from './catalog-banner.module.css';
 
@@ -14,11 +15,21 @@ const illustrations = new Map([
   ['MCU', 'mcu'],
 ]);
 
+function illustrationUrl(subject: string) {
+  const name = illustrations.get(subject);
+  return name && `/illustrations/${name}.webp`;
+}
+
+export function preloadIllustration(subject: string) {
+  const url = illustrationUrl(subject);
+  if (url) preload(url, { as: 'image' });
+}
+
 export function CatalogBanner({ subject, papers }: {
   subject: string;
   papers: Listing[];
 }) {
-  const illustration = illustrations.get(subject);
+  const illustration = illustrationUrl(subject);
   const category = subject ? papers[0]?.category : undefined;
   const covers = [...papers].sort((a, b) =>
     Number(Boolean(b.href)) - Number(Boolean(a.href)) ||
@@ -41,10 +52,11 @@ export function CatalogBanner({ subject, papers }: {
         {illustration && (
           <div className={styles.illustration}>
             <Image
-              src={`/illustrations/${illustration}.png`}
+              src={illustration}
               alt=""
               fill
-              sizes="(max-width: 760px) 20vw, 210px"
+              unoptimized
+              loading="eager"
             />
           </div>
         )}
