@@ -1,0 +1,35 @@
+:root {
+  color-scheme: dark;
+  background: #111722;
+  color: #f4f5f9;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: clamp(4rem, 14vh, 10rem) 1.5rem;
+}
+
+h1 {
+  margin-block: 0 1rem;
+  font-size: clamp(2.25rem, 8vw, 5rem);
+  line-height: 1.12;
+  letter-spacing: -0.06em;
+}
+
+p {
+  max-width: 34rem;
+  color: #c2cbd9;
+  line-height: 1.75;
+  word-break: keep-all;
+}
+
+.tagline {
+  color: #a3e6cf;
+  font-size: clamp(1.125rem, 4vw, 1.5rem);
+}
