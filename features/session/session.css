@@ -350,3 +350,24 @@
     opacity: 1;
   }
 }
+
+@media (max-height: 500px) and (min-width: 560px) {
+  .session:has(#listening-player:not([hidden])) {
+    display: grid;
+    grid-template-columns: min(40vw, 300px) minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .session:has(#listening-player:not([hidden])) > :is(header, .time-up, p) {
+    grid-column: 1 / -1;
+  }
+
+  .session > section:has(#listening-player:not([hidden])) {
+    overflow-y: auto;
+  }
+
+  .session > section:has(#listening-player) > div:first-child {
+    flex-wrap: wrap;
+    padding-inline: 8px;
+  }
+}

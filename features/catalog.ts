@@ -9,6 +9,7 @@ export type Exam = {
   category: string;
   subject: string;
   minutes: number;
+  listening?: { videoId: string; lastQuestion: number };
   max: number;
   description: string;
   version: string;

@@ -7,6 +7,7 @@ import { read, save, clock, type Attempt } from './storage';
 import { grade } from '../statistics/score';
 import { submitScore } from '../statistics/client';
 import { Viewer } from './viewer';
+import { ListeningPlayer } from './listening-player';
 import './session.css';
 function Choices({ value, onPick }: { value: number; onPick: (n: number) => void }) {
   return (
@@ -214,6 +215,7 @@ export function Session({ exam }: { exam: Exam }) {
         </div>
       )}
       {failed && <p role="alert">저장 공간이 부족합니다. 브라우저 저장 공간을 확보해 주세요.</p>}
+      <ListeningPlayer exam={exam} />
       <div className="workspace">
         <Viewer
           started={attempt.started}
