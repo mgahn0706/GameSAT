@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko">
+    <html lang="ko" className="overscroll-y-none">
       <body>{children}</body>
     </html>
   );

@@ -1,0 +1,121 @@
+.stage {
+  display: grid;
+  grid-template-columns: 23% 1fr 23%;
+  align-items: center;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.rail {
+  height: 100%;
+  mask-image: linear-gradient(transparent, black 22%, black 78%, transparent);
+  transform: rotate(7deg) scale(1.15);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rail:last-child {
+  transform: rotate(-7deg) scale(1.15);
+}
+
+.track {
+  width: 75%;
+  margin: auto;
+  animation: drift 46s linear infinite;
+  animation-delay: -3s;
+}
+
+.rail:last-child .track {
+  animation-direction: reverse;
+  animation-delay: -7s;
+}
+
+.strip {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 16px;
+}
+
+.paper {
+  background: white;
+  border: 1px solid #0002;
+}
+
+.paper img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: top;
+  filter: grayscale(1);
+}
+
+.stage[data-paused="true"] .track {
+  animation-play-state: paused;
+}
+
+@keyframes drift {
+  to { transform: translateY(-50%); }
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(170px, 1.5fr) repeat(2, minmax(0, 1fr));
+  }
+
+  .stage > :nth-child(2) {
+    order: -1;
+  }
+
+  .rail,
+  .rail:last-child {
+    mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+    container-type: size;
+    transform: none;
+    padding-top: 12px;
+  }
+
+  .rail:last-child {
+    padding-bottom: 12px;
+  }
+
+  .track {
+    display: flex;
+    width: max-content;
+    animation-name: slide;
+    animation-duration: 34s;
+  }
+
+  .strip {
+    flex-direction: row;
+    gap: 12px;
+    padding: 0 12px 0 0;
+  }
+
+  .paper {
+    width: max(132px, 24vw, 105cqh);
+  }
+
+  .paper img {
+    height: calc(100cqh - 28px);
+    aspect-ratio: auto;
+  }
+}
+
+@media (max-height: 400px) {
+  .stage { grid-template-columns: 18% 1fr 18%; }
+  .stage h1 { font-size: 2rem; }
+  .stage p, .stage p + div { margin-top: 8px; }
+}
+
+@keyframes slide {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+}

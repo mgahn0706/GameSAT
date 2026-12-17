@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/shared/components/ui/button';
 import { SiteHeader } from './site-header';
-import { type Exam, paper, pathFor } from '../catalog';
+import { type Exam, paper, pathFor, thumbnail } from '../catalog';
 import { read, save, start, type Attempt } from '../session/storage';
 import { useStats } from '../statistics/client';
 import { summarize } from '../statistics/score';
@@ -29,7 +29,7 @@ export function Detail({ exam: e }: { exam: Exam }) {
         <div className="grid sm:grid-cols-[30%_1fr] gap-8 items-center">
           <img
             className="hidden sm:block w-full border"
-            src={paper(e).replace('paper.pdf', 'thumbnail.webp')}
+            src={thumbnail(e)}
             alt="시험지 첫 페이지"
           />
           <div className="space-y-5">
@@ -71,11 +71,6 @@ export function Detail({ exam: e }: { exam: Exam }) {
           <h2>정오표와 출제자 코멘트</h2>
           <p>{e.errata?.join(' · ') || '등록된 정오표가 없습니다.'}</p>
           <p>{e.comment}</p>
-          {e.source && (
-            <a className="text-primary" href={e.source}>
-              티스토리 기출 모음 ↗
-            </a>
-          )}
         </section>
       </main>
     </>

@@ -3,6 +3,7 @@ export type Region = [number, number, number, number, number];
 export type Answer = number | number[] | 'all';
 export type Exam = {
   id: string;
+  assetPath: string;
   title: string;
   year: number;
   category: string;
@@ -17,10 +18,12 @@ export type Exam = {
   answers: Answer[];
   points: number[];
   regions: Region[];
+  problems?: Record<string, { title: string; tags: string[] }>;
   cuts?: number[];
 };
 export const exams = catalog as unknown as Exam[];
-export const paper = (exam: Exam) => '/exams/' + exam.id + '/paper.pdf';
+export const paper = (exam: Exam) => exam.assetPath + '/paper.pdf';
+export const thumbnail = (exam: Exam) => exam.assetPath + '/thumbnail.webp';
 export const pathFor = (exam: Exam) => '/exams/' + exam.id;
 export const staticParams = () => exams.map(({ id }) => ({ id }));
 export async function getExam(params: Promise<{ id: string }>) {

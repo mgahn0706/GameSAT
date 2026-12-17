@@ -1,2 +1,10 @@
 import { Home } from '@/features/home/home';
-export default Home;
+import { PublicShell } from '@/features/home/public-shell';
+
+export default function Page() {
+  return (
+    <PublicShell section="home" fitViewport>
+      <Home />
+    </PublicShell>
+  );
+}
