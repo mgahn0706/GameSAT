@@ -1,0 +1,352 @@
+.session {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: white;
+}
+.session header,
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 3%;
+  border-bottom: 1px solid var(--border);
+}
+.session header {
+  min-height: 62px;
+}
+.workspace {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+.viewer,
+.omr {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.viewer {
+  min-height: 0;
+  flex: 1;
+}
+.tools {
+  padding: 4px;
+  justify-content: center;
+  font-size: 14px;
+  gap: 4px;
+}
+.page-nav {
+  display: flex;
+  justify-content: center;
+  border-top: 1px solid var(--border);
+  padding: 4px 0 max(4px, env(safe-area-inset-bottom));
+  font-variant-numeric: tabular-nums;
+}
+.page-nav button {
+  width: min(44px, 14%);
+  height: 44px;
+}
+.viewer-stage {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+}
+.viewer-stage .question-arrow {
+  align-self: center;
+  width: 44px;
+  height: 48px;
+  margin-inline: 4px;
+  background: var(--secondary);
+  color: var(--primary);
+}
+.question-arrow svg {
+  width: 24px;
+  height: 24px;
+}
+.question-position {
+  text-align: center;
+  padding: 4px;
+  font-weight: 600;
+  font-size: 13px;
+}
+@media (max-width: 540px) {
+  .viewer-stage .question-arrow {
+    width: 40px;
+    margin-inline: 1px;
+  }
+}
+.scroll-paper,
+.rows {
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+}
+.scroll-paper {
+  position: relative;
+  background: var(--accent);
+  padding: 14px;
+}
+.omr {
+  width: min(276px, 100%);
+  border-left: 1px solid var(--border);
+  background: white;
+}
+.rows {
+  padding: 0 12px 12px;
+}
+.omr-sheet {
+  max-width: 248px;
+  margin: auto;
+  color: var(--primary);
+}
+.omr-heading,
+.row {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  align-items: center;
+  text-align: center;
+}
+.omr-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--secondary);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+  height: 30px;
+}
+.row[data-divider='true'] {
+  border-bottom: 1px solid var(--secondary);
+}
+.row:last-child {
+  border-bottom: none;
+}
+.row[data-current='true'] {
+  background: var(--accent);
+}
+.choices {
+  display: flex;
+  flex: 1;
+  max-width: 420px;
+}
+.choices button,
+.number {
+  display: grid;
+  place-items: center;
+  height: 46px;
+}
+.choices button {
+  flex: 1;
+}
+.number {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.choices span {
+  border-radius: 8px;
+  width: 20px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #aba0c7;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+}
+.choices button[aria-pressed='true'] span {
+  background: #000;
+  color: #000;
+  border-color: #000;
+}
+@media (hover: hover) {
+  .choices button:enabled[aria-pressed='false']:hover span {
+    background: var(--secondary);
+    border-color: var(--primary);
+  }
+}
+.session .toggle {
+  display: none;
+}
+.single .scroll-paper {
+  container-type: size;
+  background: white;
+}
+.single .scroll-paper canvas {
+  margin-inline: auto;
+  max-width: none;
+}
+@media (max-width: 899px) {
+  .session .toggle {
+    display: inline-flex;
+  }
+  .session:not(.opened) .omr {
+    display: none;
+  }
+  .omr {
+    position: absolute;
+    inset: 0 0 0 auto;
+    max-width: 100%;
+    z-index: 3;
+    box-shadow: -4px 0 20px #17284617;
+  }
+  .session header,
+  .tools {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .session header button {
+    padding-inline: 9px;
+  }
+  .scroll-paper {
+    padding: 4px;
+  }
+  .tools {
+    font-size: 12px;
+  }
+  .single .scroll-paper {
+    padding-inline: 4px;
+  }
+}
+
+.answer-progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin-block: 10px;
+  background: var(--secondary);
+  border: none;
+}
+.answer-progress::-webkit-progress-bar {
+  background: var(--secondary);
+}
+.answer-progress::-webkit-progress-value {
+  background: var(--primary);
+}
+.answer-progress::-moz-progress-bar {
+  background: var(--primary);
+}
+.mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+  padding: 3px;
+  background: var(--secondary);
+  border-radius: 24px;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.mode-switch::before {
+  content: '';
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 3px);
+  border-radius: inherit;
+  background: var(--primary);
+  z-index: -1;
+}
+.mode-switch[aria-checked='true']::before {
+  transform: translateX(100%);
+}
+.mode-switch span {
+  padding: 8px 12px;
+}
+.mode-switch[aria-checked='false'] span:first-child,
+.mode-switch[aria-checked='true'] span:last-child {
+  color: white;
+}
+.time-up {
+  padding: 8px;
+  text-align: center;
+  background: var(--secondary);
+  color: var(--primary);
+  font-size: 14px;
+}
+@media (max-width: 540px) {
+  .session header a {
+    flex-shrink: 0;
+    padding-block: 12px;
+  }
+  .session header .mode-switch {
+    padding: 3px;
+    font-size: 13px;
+  }
+  .mode-switch span {
+    padding: 9px 7px;
+  }
+  .time-up {
+    font-size: 12px;
+  }
+}
+
+.ink-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.ink-layer[data-tool='hand'] {
+  pointer-events: none;
+}
+.ink-layer[data-tool='eraser'] {
+  cursor: cell;
+}
+.drawing-tools {
+  display: flex;
+  padding-inline: 6px;
+  border-inline: 1px solid var(--border);
+  gap: 2px;
+}
+@media (max-width: 540px) {
+  .tools {
+    flex-wrap: wrap;
+  }
+  .drawing-tools {
+    order: 1;
+    border: 0;
+    flex-basis: 100%;
+    justify-content: center;
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mode-switch::before {
+    transition: transform 180ms ease-out;
+  }
+  .viewer[data-view='question'] .scroll-paper > div {
+    animation: reveal-question 180ms ease-out;
+  }
+  .viewer[data-view='paper'] .scroll-paper > div {
+    animation: reveal-paper 180ms ease-out;
+  }
+}
+
+@keyframes reveal-question {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes reveal-paper {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}

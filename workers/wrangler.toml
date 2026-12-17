@@ -1,0 +1,11 @@
+name = "gamesat-scores"
+main = "index.js"
+compatibility_date = "2025-10-01"
+
+[vars]
+ORIGINS = "https://gamesat-dusky.vercel.app,http://localhost:3000,http://127.0.0.1:3000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gamesat"
+database_id = "00000000-0000-0000-0000-000000000000"

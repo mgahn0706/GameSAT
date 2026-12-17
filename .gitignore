@@ -5,3 +5,8 @@
 /next-env.d.ts
 *.tsbuildinfo
 .env*
+
+/public/exams/
+/public/pdf.worker.min.mjs
+*.generated.json
+.wrangler/

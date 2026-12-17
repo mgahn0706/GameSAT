@@ -1,13 +1,11 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './globals.css';
-
 export const metadata: Metadata = {
-  title: '고인물능력시험',
-  description: '게임, 음악, 영화와 같은 영역을 다루는 모의고사',
+  title: 'GameSAT · 고인물능력시험',
+  description: '게임, 음악, 영화로 만나는 온라인 모의고사',
 };
-
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
       <body>{children}</body>

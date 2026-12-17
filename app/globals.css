@@ -1,35 +1,96 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--primary);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--primary);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: 'Pretendard Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+}
+
 :root {
-  color-scheme: dark;
-  background: #111722;
-  color: #f4f5f9;
-  font-family: system-ui, sans-serif;
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #231f30;
+  --card: #fff;
+  --primary: #54417c;
+  --primary-foreground: #fff;
+  --secondary: #e2deee;
+  --muted: #f8f7fb;
+  --muted-foreground: #625d71;
+  --accent: #f0edf7;
+  --border: #e2deeb;
+  --ring: #54417c;
+  --destructive: #b42318;
+  --radius: 0.375rem;
 }
 
-body {
-  margin: 0;
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply motion-safe:scroll-smooth;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+
+  [id] {
+    scroll-margin-top: 24px;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    @apply outline-2 outline-offset-4 outline-ring;
+  }
 }
 
-main {
-  max-width: 48rem;
+@utility page-shell {
+  width: min(1120px, calc(100% - 64px));
   margin-inline: auto;
-  padding: clamp(4rem, 14vh, 10rem) 1.5rem;
+
+  @media (max-width: 760px) {
+    width: calc(100% - 36px);
+  }
 }
 
-h1 {
-  margin-block: 0 1rem;
-  font-size: clamp(2.25rem, 8vw, 5rem);
-  line-height: 1.12;
-  letter-spacing: -0.06em;
-}
-
-p {
-  max-width: 34rem;
-  color: #c2cbd9;
-  line-height: 1.75;
-  word-break: keep-all;
-}
-
-.tagline {
-  color: #a3e6cf;
-  font-size: clamp(1.125rem, 4vw, 1.5rem);
+@layer base {
+  h2 {
+    font-size: 1.3rem;
+    font-weight: 750;
+    letter-spacing: -0.035em;
+  }
+  select {
+    height: 44px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 14px;
+  }
+  button:enabled,
+  select {
+    cursor: pointer;
+  }
+  body {
+    word-break: keep-all;
+    letter-spacing: -0.015em;
+  }
 }
