@@ -1,5 +1,4 @@
 import { ArrowRight } from 'lucide-react';
-import { exams } from '../catalog';
 import listings from '../listings.generated.json';
 
 export { listings };
@@ -32,7 +31,6 @@ export function ExamListings({ visible }: { visible: Listing[] }) {
   return (
     <ul className="divide-y divide-neutral-200">
       {visible.map((entry) => {
-        const exam = exams.find((exam) => exam.id === entry.id);
         const details = (
           <>
             <ExamThumbnail entry={entry} className="h-16 w-12 shrink-0" />
@@ -41,11 +39,6 @@ export function ExamListings({ visible }: { visible: Listing[] }) {
                 {entry.subject}
               </span>
               <span className="font-bold">{entry.year}학년도</span>
-              {exam && (
-                <span className="block text-xs sm:ml-4 sm:inline">
-                  {exam.answers.length}문항 · {exam.minutes}분
-                </span>
-              )}
             </span>
           </>
         );

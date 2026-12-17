@@ -1,7 +1,7 @@
 'use client';
+import { NativeSelect } from "@/shared/components/ui/native-select";
 import { useState } from 'react';
 import { CatalogBanner } from './catalog-banner';
-import { Search } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
 import { exams } from '../catalog';
 import { useStats } from '../statistics/client';
@@ -9,7 +9,6 @@ import { summarize } from '../statistics/score';
 import { ExamListings, listings } from './exam-listings';
 
 export function ExamCatalog() {
-  const [search, setSearch] = useState('');
   const [popular, setPopular] = useState(false);
   const [filters, setFilters] = useState({ subject: '', year: '' });
   const stats = useStats();
@@ -28,12 +27,6 @@ export function ExamCatalog() {
   const visible = years
     .filter((exam) => !available || exam.href)
     .filter((exam) => !filters.year || String(exam.year) === filters.year)
-    .filter((exam) =>
-      [exam.category, exam.subject, exam.title]
-        .join(' ')
-        .toLowerCase()
-        .includes(search.trim().toLowerCase()),
-    )
     .sort((a, b) => (popular ? count(b.id) - count(a.id) : 0) || b.year - a.year);
   return (
     <section className="flex h-full flex-col py-[min(2dvh,20px)]" id="exams">
@@ -47,7 +40,6 @@ export function ExamCatalog() {
               aria-pressed={filters.subject === subject}
               onClick={() => {
                 setFilters({ subject: filters.subject === subject ? '' : subject, year: '' });
-                setSearch('');
               }}
               className="h-11 focus-visible:-outline-offset-4 px-3 font-semibold aria-pressed:border-black aria-pressed:bg-black aria-pressed:text-white sm:px-4"
             >
@@ -56,7 +48,7 @@ export function ExamCatalog() {
           ))}
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-x-2 pt-1">
-          <select
+          <NativeSelect
             className="h-11 min-w-0"
             aria-label="학년도"
             value={filters.year}
@@ -64,18 +56,7 @@ export function ExamCatalog() {
           >
             <option value="">전체 학년도</option>
             {options.year.map(year => <option key={year} value={year}>{year}학년도</option>)}
-          </select>
-          <label className="flex min-w-0 flex-1 items-center gap-2 border px-3 sm:max-w-64">
-            <Search size={17} />
-            <input
-              className="h-11 w-full min-w-0"
-              type="search"
-              placeholder="시험 검색"
-              aria-label="시험 검색"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
-          </label>
+          </NativeSelect>
           <div className="flex w-full items-center sm:ml-auto sm:w-auto">
             <label className="flex h-11 items-center gap-1.5 text-sm">
               <input type="checkbox" checked={available} onChange={e => setAvailable(e.target.checked)} className="size-4 accent-black" />
@@ -97,7 +78,7 @@ export function ExamCatalog() {
         </div>
       </div>
       <div
-        key={JSON.stringify([filters, search, popular, available])}
+        key={JSON.stringify([filters, popular, available])}
         role="region"
         aria-label="모의고사 목록"
         tabIndex={0}

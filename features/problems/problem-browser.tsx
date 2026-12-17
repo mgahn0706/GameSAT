@@ -1,5 +1,6 @@
 'use client';
 
+import { NativeSelect } from "@/shared/components/ui/native-select";
 import { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
@@ -76,7 +77,7 @@ export function ProblemBrowser() {
   return (
     <section className="mt-6 border-t-2 border-black">
       <div className="grid grid-cols-2 gap-2 py-4 sm:grid-cols-3 lg:grid-cols-6 [&_input]:min-w-0 [&_input]:border [&_input]:px-2 [&_input]:text-sm">
-        <select
+        <NativeSelect
           aria-label="게임·과목"
           value={filters.subject}
           onChange={(e) => update({ subject: e.target.value, year: '', tag: '' })}
@@ -85,8 +86,8 @@ export function ProblemBrowser() {
           {subjects.map((subject) => (
             <option key={subject}>{subject}</option>
           ))}
-        </select>
-        <select
+        </NativeSelect>
+        <NativeSelect
           aria-label="학년도"
           value={filters.year}
           onChange={(e) => update({ year: e.target.value, tag: '' })}
@@ -97,7 +98,7 @@ export function ProblemBrowser() {
               {year}학년도
             </option>
           ))}
-        </select>
+        </NativeSelect>
         <input
           aria-label="문항 번호"
           inputMode="numeric"
@@ -105,7 +106,7 @@ export function ProblemBrowser() {
           value={filters.number}
           onChange={(e) => update({ number: e.target.value.replace(/\D/g, '').replace(/^0+/, '') })}
         />
-        <select
+        <NativeSelect
           aria-label="태그"
           value={filters.tag}
           onChange={(e) => update({ tag: e.target.value })}
@@ -114,7 +115,7 @@ export function ProblemBrowser() {
           {tags.map((tag) => (
             <option key={tag}>{tag}</option>
           ))}
-        </select>
+        </NativeSelect>
         <input
           aria-label="문제 검색"
           type="search"
@@ -122,7 +123,7 @@ export function ProblemBrowser() {
           value={filters.query}
           onChange={(e) => update({ query: e.target.value })}
         />
-        <select
+        <NativeSelect
           aria-label="정렬"
           value={filters.order}
           onChange={(e) => update({ order: e.target.value })}
@@ -130,7 +131,7 @@ export function ProblemBrowser() {
           <option value="recent">최신 학년도순</option>
           <option value="oldest">오래된 학년도순</option>
           <option value="number">문항 번호순</option>
-        </select>
+        </NativeSelect>
       </div>
 
       <p className="border-b pb-2 text-sm text-muted-foreground" aria-live="polite">

@@ -1,121 +1,125 @@
 .stage {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: 23% 1fr 23%;
-  align-items: center;
-  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  height: 100%;
   overflow: hidden;
+  background: #f8f8f6;
 }
 
-.rail {
-  height: 100%;
-  mask-image: linear-gradient(transparent, black 22%, black 78%, transparent);
-  transform: rotate(7deg) scale(1.15);
-  overflow: hidden;
+.copy {
+  position: relative;
+  z-index: 1;
+  padding-inline: 12px;
+  text-align: center;
+}
+
+.leftStack,
+.rightStack {
+  position: absolute;
+  width: min(19vw, 32dvh, 285px);
+  aspect-ratio: 379 / 536;
   pointer-events: none;
 }
 
-.rail:last-child {
-  transform: rotate(-7deg) scale(1.15);
+.leftStack {
+  inset-inline-start: 2%;
+  top: 37%;
 }
 
-.track {
-  width: 75%;
-  margin: auto;
-  animation: drift 46s linear infinite;
-  animation-delay: -3s;
-}
-
-.rail:last-child .track {
-  animation-direction: reverse;
-  animation-delay: -7s;
-}
-
-.strip {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-bottom: 16px;
+.rightStack {
+  inset-inline-end: 2%;
+  top: 11%;
 }
 
 .paper {
-  background: white;
-  border: 1px solid #0002;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  --delay: -1s;
+}
+
+.paper:first-child {
+  opacity: 0.65;
+  --delay: -4s;
+}
+
+.leftStack .paper:first-child {
+  left: -41%;
+  right: 41%;
+  top: -23%;
+}
+
+.rightStack .paper:first-child {
+  left: 38%;
+  right: -38%;
+  top: 27%;
+}
+
+.rightStack .paper:last-child {
+  --delay: -3s;
 }
 
 .paper img {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: top;
+  height: auto;
+  aspect-ratio: 379 / 536;
+  object-fit: contain;
   filter: grayscale(1);
 }
 
-.stage[data-paused="true"] .track {
-  animation-play-state: paused;
+@media (prefers-reduced-motion: no-preference) {
+  .paper {
+    animation: float-paper 8s ease-in-out var(--delay) infinite;
+  }
 }
 
-@keyframes drift {
-  to { transform: translateY(-50%); }
+@keyframes float-paper {
+  0%, 100% { translate: 0 -4px; }
+  50% { translate: 0 4px; }
 }
 
 @media (max-width: 767px) and (orientation: portrait) {
   .stage {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(170px, 1.5fr) repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 48%) 1fr;
   }
 
-  .stage > :nth-child(2) {
-    order: -1;
+  .copy {
+    grid-row: 1;
   }
 
-  .rail,
-  .rail:last-child {
-    mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
-    container-type: size;
-    transform: none;
-    padding-top: 12px;
+  .leftStack,
+  .rightStack {
+    top: 53%;
+    width: min(47vw, 30dvh, 220px);
   }
 
-  .rail:last-child {
-    padding-bottom: 12px;
+  .leftStack {
+    inset-inline-start: 13%;
+    z-index: 1;
   }
 
-  .track {
-    display: flex;
-    width: max-content;
-    animation-name: slide;
-    animation-duration: 34s;
+  .rightStack {
+    inset-inline-end: 8%;
+    top: 58%;
   }
 
-  .strip {
-    flex-direction: row;
-    gap: 12px;
-    padding: 0 12px 0 0;
+  .leftStack .paper:first-child {
+    left: -33%;
+    right: 33%;
+    top: 15%;
   }
 
-  .paper {
-    width: max(132px, 24vw, 105cqh);
-  }
-
-  .paper img {
-    height: calc(100cqh - 28px);
-    aspect-ratio: auto;
+  .rightStack .paper:first-child {
+    display: none;
   }
 }
 
-@media (max-height: 400px) {
-  .stage { grid-template-columns: 18% 1fr 18%; }
-  .stage h1 { font-size: 2rem; }
-  .stage p, .stage p + div { margin-top: 8px; }
-}
-
-@keyframes slide {
-  to { transform: translateX(-50%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .track {
-    animation: none;
-  }
+@media (max-height: 400px) and (orientation: landscape) {
+  .leftStack { top: 20%; }
+  .rightStack { top: 10%; }
+  .copy h1 { font-size: 2rem; }
+  .copy p, .copy p + div { margin-top: 8px; }
 }

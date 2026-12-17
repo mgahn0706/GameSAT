@@ -1,45 +1,60 @@
-import {
-  BookOpen, Castle, Crosshair, Flag,
-  Leaf, Music2, Shield, Swords, Trophy, Box,
-} from 'lucide-react';
+import Image from 'next/image';
 import { ExamThumbnail, type Listing } from './exam-listings';
 import styles from './catalog-banner.module.css';
 
-const symbols: Record<string, typeof BookOpen> = {
-  포켓몬스터: Trophy, 카트라이더: Flag, 메이플스토리: Leaf,
-  리그오브레전드: Swords, 마인크래프트: Box, 배틀그라운드: Crosshair,
-  '쿠키런: 킹덤': Castle, 'K-POP': Music2, MCU: Shield,
-};
+const illustrations = new Map([
+  ['포켓몬스터', 'pokemon'],
+  ['카트라이더', 'kartrider'],
+  ['메이플스토리', 'maplestory'],
+  ['리그오브레전드', 'league-of-legends'],
+  ['마인크래프트', 'minecraft'],
+  ['배틀그라운드', 'pubg'],
+  ['쿠키런: 킹덤', 'cookie-run-kingdom'],
+  ['K-POP', 'kpop'],
+  ['MCU', 'mcu'],
+]);
 
 export function CatalogBanner({ subject, papers }: {
   subject: string;
   papers: Listing[];
 }) {
-  const name = subject;
-  const Icon = symbols[name] ?? BookOpen;
+  const illustration = illustrations.get(subject);
+  const category = subject ? papers[0]?.category : undefined;
   const covers = [...papers].sort((a, b) =>
     Number(Boolean(b.href)) - Number(Boolean(a.href)) ||
     Number(Boolean(b.preview)) - Number(Boolean(a.preview)) || b.year - a.year
-  ).slice(0, 3);
+  ).slice(0, 3).reverse();
 
   return (
-    <header className="relative flex h-[min(17dvh,192px)] shrink-0 items-center [@media(max-height:480px)]:hidden overflow-hidden  px-0">
-      <div key={name} className={styles.title}>
-        <div className="mb-2 flex items-center gap-2 text-xs font-semibold sm:text-sm">
-          <Icon size={20} aria-hidden />
-          고인물능력시험 · {papers.length}회
-        </div>
+    <header className="flex h-[min(17dvh,192px)] shrink-0 items-center justify-between gap-2 overflow-hidden [@media(max-height:480px)]:hidden">
+      <div key={subject} className={styles.title}>
+        {category && (
+          <div className="mb-2 text-xs font-semibold sm:text-sm">
+            {category}탐구영역
+          </div>
+        )}
         <h1 className="text-[clamp(1.4rem,5vw,3.5rem)] leading-tight font-extrabold tracking-tight">
           {subject || '전체 모의고사'}
         </h1>
       </div>
-      <div key={'art-' + name} className={styles.art} aria-hidden>
-        <Icon className={styles.symbol} strokeWidth={1.2} />
-        {covers.reverse().map(entry => (
-          <div key={entry.id} className={styles.sheet}>
-            <ExamThumbnail entry={entry} className="h-full w-full border-neutral-400" />
+      <div key={'art-' + subject} className={styles.art} aria-hidden>
+        {illustration && (
+          <div className={styles.illustration}>
+            <Image
+              src={`/illustrations/${illustration}.png`}
+              alt=""
+              fill
+              sizes="(max-width: 760px) 20vw, 210px"
+            />
           </div>
-        ))}
+        )}
+        <div className={styles.stack}>
+          {covers.map(entry => (
+            <div key={entry.id} className={styles.sheet}>
+              <ExamThumbnail entry={entry} className="h-full w-full border-0!" />
+            </div>
+          ))}
+        </div>
       </div>
     </header>
   );

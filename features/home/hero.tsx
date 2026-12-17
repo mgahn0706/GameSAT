@@ -1,62 +1,35 @@
-"use client";
-
-import { ArrowRight, Pause, Play } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { listings } from "./exam-listings";
 import styles from "./hero.module.css";
 
-const previews = listings.filter((exam) => exam.preview);
+const leftPapers = ["mcu-2020", "pokemon-2021"];
+const rightPapers = ["kpop-2020", "maplestory-2021"];
 
-function PaperRail({ side }: { side: 0 | 1 }) {
-  const papers = previews.filter((_, index) => index % 2 === side);
+function PaperStack({ ids, className }: { ids: string[]; className: string }) {
   return (
-    <div className={styles.rail} aria-hidden="true">
-      <div className={styles.track}>
-        {[0, 1].map((copy) => (
-          <div key={copy} className={styles.strip}>
-            {papers.map((exam) => (
-              <div key={exam.id} className={styles.paper}>
-                <img src={exam.preview} alt="" />
-                <div className="flex justify-between gap-1 border-t border-black px-2 py-1 text-[10px] font-semibold">
-                  <span>{exam.subject}</span>
-                  <span>{exam.year}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
+    <div className={className} aria-hidden="true">
+      {ids.map((id) => {
+        const preview = listings.find((exam) => exam.id === id)?.preview;
+        return preview && (
+          <figure key={id} className={styles.paper}>
+            <img src={preview} alt="" />
+          </figure>
+        );
+      })}
     </div>
   );
 }
 
 export function HomeHero() {
-  const [paused, setPaused] = useState(false);
   return (
-    <section aria-labelledby="home-title" className="grid h-full grid-rows-[auto_minmax(0,1fr)]">
-      <div className="page-shell flex items-center justify-between gap-4 border-b border-black text-xs font-semibold sm:text-sm">
-        <span>게임 · 음악 · 영화 탐구영역</span>
-        <div className="flex h-11 items-center gap-3 tracking-widest">
-          GameSAT
-          <button
-            type="button"
-            className="grid size-11 place-items-center hover:bg-neutral-100 motion-reduce:hidden"
-            aria-label={
-              paused ? "시험지 애니메이션 재생" : "시험지 애니메이션 일시정지"
-            }
-            onClick={() => setPaused(!paused)}
-          >
-            {paused ? <Play size={15} /> : <Pause size={15} />}
-          </button>
-        </div>
-      </div>
-      <div className={styles.stage} data-paused={paused}>
-        <PaperRail side={0} />
-        <div className="relative z-10 px-1 text-center">
+    <section aria-labelledby="home-title" className="h-full">
+      <div className={styles.stage}>
+        <PaperStack ids={leftPapers} className={styles.leftStack} />
+        <div className={styles.copy}>
           <h1
             id="home-title"
-            className="text-[clamp(2.25rem,6.6vw,7rem)] leading-tight font-extrabold tracking-[-0.065em]"
+            className="text-[clamp(2.25rem,6.3vw,6rem)] leading-tight font-extrabold tracking-[-0.065em]"
           >
             고인물능력시험
           </h1>
@@ -74,7 +47,7 @@ export function HomeHero() {
             </Button>
           </div>
         </div>
-        <PaperRail side={1} />
+        <PaperStack ids={rightPapers} className={styles.rightStack} />
       </div>
     </section>
   );

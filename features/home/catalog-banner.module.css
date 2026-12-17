@@ -1,24 +1,32 @@
 .title {
-  position: relative;
-  z-index: 1;
+  min-width: 0;
 }
 
 .art {
-  position: absolute;
-  right: 9%;
-  top: 14%;
-  width: clamp(78px, 16vw, 166px);
-  aspect-ratio: 1 / 1.4;
+  display: flex;
+  flex: 0 0 min(46%, 390px);
+  align-items: center;
+  justify-content: end;
+  gap: 5%;
+  height: 100%;
+  padding-inline-end: 4%;
+  pointer-events: none;
 }
 
-.symbol {
-  position: absolute;
-  width: 130%;
-  height: auto;
-  right: 124%;
-  top: -11%;
-  color: #dedede;
-  transform: rotate(-12deg);
+.illustration {
+  position: relative;
+  flex: 1;
+  height: 92%;
+}
+
+.illustration img {
+  object-fit: contain;
+}
+
+.stack {
+  position: relative;
+  width: min(42%, 10dvh, 120px);
+  aspect-ratio: 379 / 536;
 }
 
 .sheet {
@@ -27,20 +35,16 @@
   transform-origin: bottom center;
   transform: rotate(7deg);
   background: white;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 10%), 0 8px 18px rgb(0 0 0 / 12%);
 }
 
 .sheet:nth-last-child(2) { transform: rotate(-13deg) translateY(5%); }
 .sheet:nth-last-child(3) { transform: rotate(24deg) translateY(7%); }
 
-@media (max-width: 760px) {
-  .symbol { display: none; }
-  .art { right: 5%; }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .title { animation: enter 280ms ease-out; }
   .sheet { animation: unfold 420ms ease-out both; }
-  .symbol { animation: enter 380ms ease-out; }
+  .illustration { animation: enter 380ms ease-out; }
 }
 
 @keyframes enter {

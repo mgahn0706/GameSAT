@@ -9,3 +9,4 @@
 /public/pdf.worker.min.mjs
 *.generated.json
 .wrangler/
+.vercel
