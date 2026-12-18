@@ -1,14 +1,9 @@
 import { useState } from 'react';
-import type { Answer, Exam } from '../catalog';
+import { choice } from '../statistics/score';
+import type { Exam } from '../catalog';
 import { Button } from '@/shared/components/ui/button';
 import { Viewer } from '../session/viewer';
 import '../session/session.css';
-
-function choice(answer: Answer) {
-  if (answer === 'all') return '전원';
-  if (Array.isArray(answer)) return answer.map(choice).join(' ');
-  return ['—', '①', '②', '③', '④', '⑤'][answer];
-}
 
 export function AnswerSheet({
   exam,

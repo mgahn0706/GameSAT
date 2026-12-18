@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { ChevronLeft } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
 import { SiteHeader } from './site-header';
 import { type Exam, paper, pathFor, thumbnail } from '../catalog';
@@ -25,7 +26,22 @@ export function Detail({ exam: e }: { exam: Exam }) {
   return (
     <>
       <SiteHeader />
-      <main className="page-shell py-10 space-y-8">
+      <main className="page-shell pt-3 pb-10 space-y-8">
+        <a
+          href="/exams"
+          className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline"
+          onClick={(event) => {
+            if (!document.referrer || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const from = new URL(document.referrer);
+            if (from.origin === location.origin && from.pathname === '/exams' && history.length > 1) {
+              event.preventDefault();
+              history.back();
+            }
+          }}
+        >
+          <ChevronLeft size={18} aria-hidden />
+          뒤로가기
+        </a>
         <div className="grid sm:grid-cols-[30%_1fr] gap-8 items-center">
           <img
             className="hidden sm:block w-full border"

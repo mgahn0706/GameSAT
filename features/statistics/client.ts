@@ -1,31 +1,38 @@
 'use client';
 import { useEffect, useState } from 'react';
-import type { Distribution } from './score';
+import type { Distribution, grade } from './score';
 const endpoint = process.env.NEXT_PUBLIC_STATS_URL;
+export type QuestionStats = Record<string, { wrong: number; total: number }[]>;
 export function useStats() {
-  const [stats, setStats] = useState<Record<string, Distribution>>();
+  return useDistribution<Distribution>('/stats') ?? undefined;
+}
+export function useQuestionStats() {
+  return useDistribution<QuestionStats[string]>('/questions');
+}
+function useDistribution<T>(path: string) {
+  const [stats, setStats] = useState<Record<string, T> | null | undefined>(endpoint ? undefined : null);
   useEffect(() => {
     if (!endpoint) return;
     const controller = new AbortController();
-    fetch(endpoint + '/stats', { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : undefined))
+    fetch(endpoint + path, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
       .then(setStats)
-      .catch(() => {});
+      .catch(() => { if (!controller.signal.aborted) setStats(null); });
     return () => controller.abort();
-  }, []);
+  }, [path]);
   return stats;
 }
-export async function submitScore(id: string, score: number) {
+export async function submitScore(id: string, { checks, score }: ReturnType<typeof grade>) {
   if (!endpoint) return '기기에서만 채점했습니다.';
   const key = 'gamesat:counted:' + id;
   if (localStorage.getItem(key)) return '재응시는 집계에서 제외됩니다.';
   localStorage.setItem(key, 'pending');
   try {
-    const res = await fetch(endpoint + '/scores/' + id, {
-      method: 'POST',
-      body: String(score),
-      signal: AbortSignal.timeout(6000),
-    });
+    const signal = AbortSignal.timeout(6000);
+    const post = (body: string) => fetch(endpoint + '/scores/' + id, { method: 'POST', body, signal });
+    let res = await post('q' + checks.map(Number).join(''));
+    // A score-only worker rejects the longer payload before making any writes.
+    if (res.status === 400) res = await post(String(score));
     if (!res.ok) {
       localStorage.removeItem(key);
       return '통계 등록 실패 · 성적은 저장되었습니다.';

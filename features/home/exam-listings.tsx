@@ -5,6 +5,24 @@ export { listings };
 export const categories = ['게임', '음악', '영화'];
 export type Listing = (typeof listings)[number];
 
+export const latestExam = listings
+  .filter((exam) => exam.href)
+  .sort((a, b) => b.year - a.year)[0];
+
+export function NewExamBadge() {
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className="inline-grid size-4 shrink-0 place-items-center rounded-full bg-(--brand-purple) text-[10px] font-bold leading-none text-white"
+      >
+        N
+      </span>
+      <span className="sr-only">신규 모의고사</span>
+    </>
+  );
+}
+
 export function ExamThumbnail({ entry, className = '' }: { entry: Listing; className?: string }) {
   return (
     <div aria-hidden="true" className={'overflow-hidden border bg-white ' + className}>
@@ -38,7 +56,10 @@ export function ExamListings({ visible }: { visible: Listing[] }) {
               <span className="block text-xs text-muted-foreground">
                 {entry.subject}
               </span>
-              <span className="font-bold">{entry.year}학년도</span>
+              <span className="flex items-center gap-1.5 font-bold">
+                {entry.year}학년도
+                {entry.id === latestExam?.id && <NewExamBadge />}
+              </span>
             </span>
           </>
         );

@@ -32,3 +32,9 @@ export function summarize(exam: Exam, distribution: Distribution, score = 0) {
     percentile: count >= minimumCount ? ((100 * below) / count).toFixed(1) : null,
   };
 }
+
+export function choice(answer: Answer) {
+  if (answer === 'all') return '전원';
+  if (Array.isArray(answer)) return answer.map(choice).join(' ');
+  return ['—', '①', '②', '③', '④', '⑤'][answer];
+}

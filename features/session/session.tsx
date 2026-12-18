@@ -29,7 +29,7 @@ export function Session({ exam }: { exam: Exam }) {
   const [attempt, setAttempt] = useState<Attempt>();
   const [seconds, setSeconds] = useState(0);
   const [filter, setFilter] = useState(0);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [jump, setJump] = useState(0);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -60,7 +60,7 @@ export function Session({ exam }: { exam: Exam }) {
     current.current = done;
     setBusy(true);
     dialog.current?.close();
-    const notice = await submitScore(exam.id, grade(exam, a.answers).score).catch(
+    const notice = await submitScore(exam.id, grade(exam, a.answers)).catch(
       () => '통계 연결 실패',
     );
     try {
@@ -134,7 +134,6 @@ export function Session({ exam }: { exam: Exam }) {
     if (i < 0 || i >= exam.answers.length) return;
     change({ index: i });
     setJump((v) => v + 1);
-    setOpen(false);
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
@@ -176,14 +175,19 @@ export function Session({ exam }: { exam: Exam }) {
   return (
     <main className={'session ' + (single ? 'single ' : '') + (open ? 'opened' : '')}>
       <header>
-        <a
-          href={base}
-          aria-label={exam.subject + ' 상세로 돌아가기'}
-          className="font-bold truncate"
-        >
-          <ChevronLeft className="hidden max-[540px]:block" size={20} />
-          <span className="max-[540px]:hidden">{exam.subject}</span>
-        </a>
+        <div className="flex min-w-0 items-center gap-3 max-sm:w-full">
+          <a
+            href={base}
+            aria-label={`뒤로가기 · ${exam.subject} 모의고사 상세`}
+            className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-md px-1 text-sm font-semibold text-primary hover:bg-accent"
+          >
+            <ChevronLeft size={18} aria-hidden />
+            뒤로가기
+          </a>
+          <h1 className="truncate border-l pl-3 text-sm font-bold sm:text-base">
+            {exam.year}학년도 {exam.subject} 모의고사
+          </h1>
+        </div>
         {exam.regions.length > 0 && (
           <button
             type="button"
@@ -201,6 +205,7 @@ export function Session({ exam }: { exam: Exam }) {
         <Button
           className="toggle"
           variant="outline"
+          aria-label={open ? "답안지 닫기" : "답안지 열기"}
           aria-controls="session-omr"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
@@ -215,8 +220,8 @@ export function Session({ exam }: { exam: Exam }) {
         </div>
       )}
       {failed && <p role="alert">저장 공간이 부족합니다. 브라우저 저장 공간을 확보해 주세요.</p>}
-      <ListeningPlayer exam={exam} />
       <div className="workspace">
+        <ListeningPlayer exam={exam} />
         <Viewer
           started={attempt.started}
           exam={exam}
@@ -226,7 +231,7 @@ export function Session({ exam }: { exam: Exam }) {
           onQuestionChange={move}
         />
         <aside className="omr" id="session-omr" aria-label="OMR 답안지">
-          <div className="p-4">
+          <div className="omr-summary p-4">
             <div className="flex justify-between">
               <b>OMR 답안지</b>
               <span>

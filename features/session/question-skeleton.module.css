@@ -1,0 +1,67 @@
+.sheet {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: white;
+  container-type: size;
+  pointer-events: none;
+}
+
+.paper,
+.rate {
+  position: relative;
+  overflow: hidden;
+  --ink: #eae8f0;
+}
+
+.paper {
+  width: min(88%, 142cqh, 32rem);
+  height: min(84%, 58cqw, 21rem);
+  display: grid;
+  grid-template-rows: 20% 50% 10%;
+  align-content: space-between;
+}
+
+.prompt {
+  background: linear-gradient(var(--ink) 0 36%, transparent 36%) top left / 92% 100% no-repeat,
+    linear-gradient(var(--ink), var(--ink)) bottom left / 62% 36% no-repeat;
+}
+
+.diagram {
+  background: linear-gradient(110deg, #f5f4f8, #edebf3);
+  border: 1px solid var(--ink);
+}
+
+.choices {
+  display: flex;
+  justify-content: space-between;
+}
+
+.choices span {
+  width: 15%;
+  background: linear-gradient(90deg, #d9d5e5 20%, transparent 20% 32%, var(--ink) 32%);
+}
+
+.rate {
+  display: inline-block;
+  width: 4.5rem;
+  height: 0.75rem;
+  background: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .paper::after,
+  .rate::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 25%, #ffffffd9 50%, transparent 75%);
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}

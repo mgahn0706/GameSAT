@@ -3,8 +3,8 @@ import { Button } from "@/shared/components/ui/button";
 import { listings } from "./exam-listings";
 import styles from "./hero.module.css";
 
-const leftPapers = ["mcu-2020", "pokemon-2021"];
-const rightPapers = ["kpop-2020", "maplestory-2021"];
+const leftPapers = ["kartrider-2022", "mcu-2020", "pokemon-2021", "minecraft-2020"];
+const rightPapers = ["pubg-2020", "kpop-2020", "maplestory-2021", "league-of-legends-2022"];
 
 function PaperStack({ ids, className }: { ids: string[]; className: string }) {
   return (

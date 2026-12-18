@@ -1,51 +1,76 @@
 'use client';
 import { NativeSelect } from "@/shared/components/ui/native-select";
-import { useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { CatalogBanner, preloadIllustration } from './catalog-banner';
 import { Button } from '@/shared/components/ui/button';
 import { exams } from '../catalog';
 import { useStats } from '../statistics/client';
 import { summarize } from '../statistics/score';
-import { ExamListings, listings } from './exam-listings';
+import { ExamListings, latestExam, listings, NewExamBadge } from './exam-listings';
+
+const subjects = new Map(listings.map(({ subject, id }) => [subject, id.replace(/-\d{4}$/, '')]));
+const orderedSubjects = [...subjects.keys()].sort((a, b) =>
+  Number(b === latestExam?.subject) - Number(a === latestExam?.subject) || a.localeCompare(b, 'ko'),
+);
 
 export function ExamCatalog() {
+  return (
+    <Suspense fallback={<Catalog selected="" />}>
+      <FilteredCatalog />
+    </Suspense>
+  );
+}
+
+function FilteredCatalog() {
+  const slug = useSearchParams().get('subject');
+  return <Catalog selected={orderedSubjects.find((name) => subjects.get(name) === slug) ?? ''} />;
+}
+
+function Catalog({ selected }: { selected: string }) {
   const [popular, setPopular] = useState(false);
-  const [filters, setFilters] = useState({ subject: '', year: '' });
+  const [year, setYear] = useState('');
+  const selectedChip = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    setYear('');
+    selectedChip.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [selected]);
+  function selectSubject(subject: string) {
+    const url = new URL(window.location.href);
+    if (subject === selected) url.searchParams.delete('subject');
+    else url.searchParams.set('subject', subjects.get(subject)!);
+    window.history.pushState(null, '', url);
+  }
   const stats = useStats();
   function count(id: string) {
     const exam = exams.find((entry) => entry.id === id);
     return exam ? summarize(exam, stats?.[id] ?? {}).count : 0;
   }
-  const years = listings.filter((exam) => !filters.subject || exam.subject === filters.subject);
-  const options = {
-    subject: [...new Set(listings.map((exam) => exam.subject))].sort((a, b) =>
-      a.localeCompare(b, 'ko'),
-    ),
-    year: [...new Set(years.map((exam) => exam.year))].sort((a, b) => b - a),
-  };
+  const years = listings.filter((exam) => !selected || exam.subject === selected);
+  const yearOptions = [...new Set(years.map((exam) => exam.year))].sort((a, b) => b - a);
   const [available, setAvailable] = useState(false);
   const visible = years
     .filter((exam) => !available || exam.href)
-    .filter((exam) => !filters.year || String(exam.year) === filters.year)
+    .filter((exam) => !year || String(exam.year) === year)
     .sort((a, b) => (popular ? count(b.id) - count(a.id) : 0) || b.year - a.year);
   return (
     <section className="flex h-full flex-col py-[min(2dvh,20px)]" id="exams">
-      <CatalogBanner subject={filters.subject} papers={years} />
+      <CatalogBanner subject={selected} papers={years} />
       <div className="shrink-0 border-y border-black py-1 sm:py-2">
         <div role="group" aria-label="과목" className="flex shrink-0 gap-1.5 overflow-x-auto overscroll-x-contain py-1 md:flex-wrap [@media(max-height:600px)]:flex-nowrap">
-          {options.subject.map(subject => (
+          {orderedSubjects.map(subject => (
             <Button
               key={subject}
+              ref={selected === subject ? selectedChip : undefined}
               variant="outline"
-              aria-pressed={filters.subject === subject}
+              aria-pressed={selected === subject}
               onPointerEnter={() => preloadIllustration(subject)}
               onFocus={() => preloadIllustration(subject)}
-              onClick={() => {
-                setFilters({ subject: filters.subject === subject ? '' : subject, year: '' });
-              }}
+              onClick={() => selectSubject(subject)}
               className="h-11 focus-visible:-outline-offset-4 px-3 font-semibold aria-pressed:border-black aria-pressed:bg-black aria-pressed:text-white sm:px-4"
             >
               {subject}
+              {subject === latestExam?.subject && <NewExamBadge />}
             </Button>
           ))}
         </div>
@@ -53,11 +78,11 @@ export function ExamCatalog() {
           <NativeSelect
             className="h-11 min-w-0"
             aria-label="학년도"
-            value={filters.year}
-            onChange={e => setFilters({ ...filters, year: e.target.value })}
+            value={year}
+            onChange={e => setYear(e.target.value)}
           >
             <option value="">전체 학년도</option>
-            {options.year.map(year => <option key={year} value={year}>{year}학년도</option>)}
+            {yearOptions.map(year => <option key={year} value={year}>{year}학년도</option>)}
           </NativeSelect>
           <div className="flex w-full items-center sm:ml-auto sm:w-auto">
             <label className="flex h-11 items-center gap-1.5 text-sm">
@@ -80,7 +105,7 @@ export function ExamCatalog() {
         </div>
       </div>
       <div
-        key={JSON.stringify([filters, popular, available])}
+        key={JSON.stringify([selected, year, popular, available])}
         role="region"
         aria-label="모의고사 목록"
         tabIndex={0}

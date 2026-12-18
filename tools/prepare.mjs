@@ -97,7 +97,11 @@ for (const [category, subject, year] of examPaths) {
     const added = [...possible].map((x) => x + p);
     possible = new Set(answers[i] === 'all' ? added : [...possible, ...added]);
   });
-  scores[id] = [...possible];
+  scores[id] = {
+    possible: [...possible],
+    points,
+    required: answers.flatMap((answer, i) => answer === 'all' ? [i] : []),
+  };
 }
 writeFileSync('features/catalog.generated.json', JSON.stringify(exams));
 writeFileSync('features/listings.generated.json', JSON.stringify(listings));

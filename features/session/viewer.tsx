@@ -5,6 +5,7 @@ import type { Exam, Region } from '../catalog';
 import { paper } from '../catalog';
 import { Button } from '@/shared/components/ui/button';
 import { ChevronLeft, ChevronRight, Download, Maximize, Minus, Plus } from 'lucide-react';
+import { QuestionSkeleton } from './question-skeleton';
 import { DrawingTools, InkLayer, useDrawing } from './drawing';
 
 function PageNav({ page, total, go }: { page: number; total: number; go: (page: number) => void }) {
@@ -57,6 +58,7 @@ function Sheet({
   region?: Region;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const [pending, setPending] = useState(!!region);
   const [error, setError] = useState(false);
   useEffect(() => {
     const canvas = ref.current!;
@@ -89,6 +91,7 @@ function Sheet({
           transform: [1, 0, 0, 1, -viewport.width * x, -viewport.height * y],
         });
         await task.promise;
+        if (active && region) setPending(false);
       } catch (err) {
         if (active && (err as Error).name !== 'RenderingCancelledException') setError(true);
       }
@@ -105,36 +108,14 @@ function Sheet({
   ) : (
     <div className="relative mx-auto">
       <canvas aria-label={number + '쪽'} ref={ref} className="w-full block bg-white" />
+      {pending && <QuestionSkeleton />}
       {drawing && <InkLayer drawing={drawing} page={number} region={region} />}
     </div>
   );
 }
-export function Viewer({
-  exam,
-  index,
-  single,
-  jump,
-  started,
-  onQuestionChange,
-}: {
-  exam: Exam;
-  index: number;
-  single: boolean;
-  jump: number;
-  started?: number;
-  onQuestionChange?: (index: number) => void;
-}) {
-  const drawing = useDrawing(exam.id, started);
+export function useExamDocument(exam: Exam) {
   const [doc, setDoc] = useState<PDFDocumentProxy>();
   const [error, setError] = useState(false);
-  const [paperZoom, setPaperZoom] = useState(100);
-  const [questionZoom, setQuestionZoom] = useState(100);
-  const zoom = single ? questionZoom : paperZoom;
-  const setZoom = single ? setQuestionZoom : setPaperZoom;
-  const [page, setPage] = useState(1);
-  const root = useRef<HTMLDivElement>(null);
-  const region = exam.regions[index];
-  const lastJump = useRef(-1);
   useEffect(() => {
     let active = true;
     let loading: ReturnType<(typeof import('pdfjs-dist'))['getDocument']>;
@@ -154,6 +135,42 @@ export function Viewer({
       loading?.destroy();
     };
   }, [exam]);
+  return { doc, error };
+}
+
+export function QuestionPreview({ doc, region }: { doc: PDFDocumentProxy; region: Region }) {
+  return (
+    <div className="grid h-full items-center [container-type:size] [--zoom:1]">
+      <Sheet doc={doc} number={region[0]} region={region} />
+    </div>
+  );
+}
+
+export function Viewer({
+  exam,
+  index,
+  single,
+  jump,
+  started,
+  onQuestionChange,
+}: {
+  exam: Exam;
+  index: number;
+  single: boolean;
+  jump: number;
+  started?: number;
+  onQuestionChange?: (index: number) => void;
+}) {
+  const drawing = useDrawing(exam.id, started);
+  const { doc, error } = useExamDocument(exam);
+  const [paperZoom, setPaperZoom] = useState(100);
+  const [questionZoom, setQuestionZoom] = useState(100);
+  const zoom = single ? questionZoom : paperZoom;
+  const setZoom = single ? setQuestionZoom : setPaperZoom;
+  const [page, setPage] = useState(1);
+  const root = useRef<HTMLDivElement>(null);
+  const region = exam.regions[index];
+  const lastJump = useRef(-1);
   function go(n: number, y = 0, x = 0) {
     const panel = root.current!;
     const target = panel.querySelector<HTMLElement>('[data-page="' + n + '"]');
@@ -255,10 +272,10 @@ export function Viewer({
             );
           }}
         >
-          {!doc ? (
-            <p className="p-5">
-              {error ? '시험지를 불러오지 못했습니다. 새로고침해 주세요.' : '시험지 준비 중…'}
-            </p>
+          {error ? (
+            <p className="p-5">시험지를 불러오지 못했습니다. 새로고침해 주세요.</p>
+          ) : !doc ? (
+            <QuestionSkeleton />
           ) : (
             <div
               style={
