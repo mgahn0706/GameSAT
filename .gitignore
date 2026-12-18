@@ -10,3 +10,5 @@
 *.generated.json
 .wrangler/
 .vercel
+.dev.vars
+.dev.vars.*

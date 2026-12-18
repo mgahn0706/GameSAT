@@ -21,9 +21,26 @@ export function start(exam: Exam): Attempt {
     finished: false,
   };
 }
-export function read(exam: Exam): Attempt | null {
+// Move older browser saves into tab storage once. These values are never used for counting.
+function migrateLocalSave(id: string) {
   try {
-    const value = JSON.parse(localStorage.getItem('gamesat:' + exam.id) || 'null');
+    localStorage.removeItem('gamesat:counted:' + id);
+    for (const key of ['gamesat:' + id, 'gamesat:ink:' + id]) {
+      const saved = localStorage.getItem(key);
+      if (!saved) continue;
+      if (!sessionStorage.getItem(key)) sessionStorage.setItem(key, saved);
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Persistent storage can be unavailable even when tab storage works.
+  }
+}
+
+export function read(exam: Exam): Attempt | null {
+  migrateLocalSave(exam.id);
+  try {
+    const key = 'gamesat:' + exam.id;
+    const value = JSON.parse(sessionStorage.getItem(key) || 'null');
     if (value?.id !== exam.id || value.answers?.length !== exam.answers.length) return null;
     const { id, started, deadline, answers, index, single, finished, notice } = value;
     return {
@@ -41,7 +58,7 @@ export function read(exam: Exam): Attempt | null {
   }
 }
 export function save(attempt: Attempt) {
-  localStorage.setItem('gamesat:' + attempt.id, JSON.stringify(attempt));
+  sessionStorage.setItem('gamesat:' + attempt.id, JSON.stringify(attempt));
 }
 export function clock(seconds: number) {
   return [Math.floor(seconds / 60), seconds % 60].map((n) => String(n).padStart(2, '0')).join(':');

@@ -85,7 +85,7 @@ function Practice({ item, stats }: { item: Problem; stats: Stats }) {
       </div>
       <div className="mt-1 text-xs text-muted-foreground">
         <WrongRate item={item} stats={stats} />
-        {tally?.total ? ` · 첫 응시 ${tally.total}건 중 오답 ${tally.wrong}건 (미응답 포함)`
+        {tally?.total ? ` · 제출 ${tally.total}건 중 오답 ${tally.wrong}건 (미응답 포함)`
           : stats === null ? ' · 통계 서버에 연결할 수 없습니다.' : null}
       </div>
     </div>

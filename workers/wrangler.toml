@@ -9,3 +9,8 @@ ORIGINS = "https://gamesat-dusky.vercel.app,http://localhost:3000,http://127.0.0
 binding = "DB"
 database_name = "gamesat"
 database_id = "00000000-0000-0000-0000-000000000000"
+
+[[ratelimits]]
+name = "SUBMIT_LIMIT"
+namespace_id = "1001"
+simple = { limit = 60, period = 60 }

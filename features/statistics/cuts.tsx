@@ -17,12 +17,18 @@ export function Cuts({ summary, distribution, connected, max, score }: Props) {
       <div className="flex flex-wrap gap-2 items-baseline justify-between">
         <h2>{fixed ? '등급컷' : '상대평가 통계'}</h2>
         <span className="text-sm text-muted-foreground">
-          {connected ? '응시자 ' + count.toLocaleString() + '명' : '응시자 집계 대기'}
+          {connected ? '제출 ' + count.toLocaleString() + '건' : '집계 대기'}
         </span>
       </div>
+      {count > 0 && (
+        <p className="text-sm tabular-nums">
+          평균 {summary.mean!.toFixed(1)}점 · 중앙값 {summary.median}점
+          {score !== undefined && count >= minimumCount && ` · 예상 석차 ${summary.rank}위`}
+        </p>
+      )}
       {!ready && (
         <p className="text-sm text-muted-foreground">
-          응시자 {minimumCount}명부터 예상 등급컷과 백분위를 공개합니다.
+          제출 {minimumCount}건부터 예상 등급컷과 백분위를 공개합니다.
         </p>
       )}
       <div className="grid gap-7 items-center lg:grid-cols-2">
@@ -65,7 +71,7 @@ export function Cuts({ summary, distribution, connected, max, score }: Props) {
           <ScoreChart max={max} score={score} distribution={distribution} />
         ) : (
           <div className="grid min-h-48 place-content-center gap-2 bg-muted text-center text-sm">
-            <strong>점수별 응시자 수</strong>
+            <strong>점수별 제출 건수</strong>
             <p className="text-muted-foreground">
               {connected
                 ? '첫 응시 결과가 집계되면 점수 분포가 표시됩니다.'

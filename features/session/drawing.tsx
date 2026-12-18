@@ -16,7 +16,7 @@ export function useDrawing(examId: string, started?: number) {
   useEffect(() => {
     if (!started) return;
     try {
-      const saved = JSON.parse(localStorage.getItem(key) || 'null');
+      const saved = JSON.parse(sessionStorage.getItem(key) || 'null');
       setStrokes(saved?.started === started ? saved.strokes : []);
     } catch {
       setFailed(true);
@@ -26,7 +26,7 @@ export function useDrawing(examId: string, started?: number) {
   function save(next: Stroke[]) {
     setStrokes(next);
     try {
-      localStorage.setItem(key, JSON.stringify({ started, strokes: next }));
+      sessionStorage.setItem(key, JSON.stringify({ started, strokes: next }));
       setFailed(false);
     } catch {
       setFailed(true);

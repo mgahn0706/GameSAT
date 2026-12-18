@@ -4,7 +4,6 @@ import { Button } from '@/shared/components/ui/button';
 import { ChevronLeft, Menu } from 'lucide-react';
 import { type Exam, pathFor } from '../catalog';
 import { read, save, clock, type Attempt } from './storage';
-import { grade } from '../statistics/score';
 import { submitScore } from '../statistics/client';
 import { Viewer } from './viewer';
 import { ListeningPlayer } from './listening-player';
@@ -60,7 +59,7 @@ export function Session({ exam }: { exam: Exam }) {
     current.current = done;
     setBusy(true);
     dialog.current?.close();
-    const notice = await submitScore(exam.id, grade(exam, a.answers)).catch(
+    const notice = await submitScore(exam.id, a.answers).catch(
       () => '통계 연결 실패',
     );
     try {
@@ -102,13 +101,11 @@ export function Session({ exam }: { exam: Exam }) {
       }
     }
     window.addEventListener('beforeunload', leave);
-    window.addEventListener('storage', sync);
     window.addEventListener('pageshow', sync);
     document.addEventListener('visibilitychange', tick);
     return () => {
       clearInterval(timer);
       window.removeEventListener('beforeunload', leave);
-      window.removeEventListener('storage', sync);
       window.removeEventListener('pageshow', sync);
       document.removeEventListener('visibilitychange', tick);
     };

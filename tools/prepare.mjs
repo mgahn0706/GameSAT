@@ -92,16 +92,7 @@ for (const [category, subject, year] of examPaths) {
     throw Error(id + ' 문항 위치 오류');
   await pdf.destroy();
   exams.push({ ...exam, id, assetPath, regions });
-  let possible = new Set([0]);
-  points.forEach((p, i) => {
-    const added = [...possible].map((x) => x + p);
-    possible = new Set(answers[i] === 'all' ? added : [...possible, ...added]);
-  });
-  scores[id] = {
-    possible: [...possible],
-    points,
-    required: answers.flatMap((answer, i) => answer === 'all' ? [i] : []),
-  };
+  scores[id] = { answers, points };
 }
 writeFileSync('features/catalog.generated.json', JSON.stringify(exams));
 writeFileSync('features/listings.generated.json', JSON.stringify(listings));
