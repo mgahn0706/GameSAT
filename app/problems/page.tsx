@@ -1,8 +1,12 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/app/site';
 import { PublicShell } from '@/features/home/public-shell';
 import { ProblemBrowser } from '@/features/problems/problem-browser';
 
-export const metadata: Metadata = { title: '문제 모아보기 · GameSAT' };
+export const metadata = pageMetadata(
+  '/problems',
+  '기출문제 모아보기 · GameSAT 고인물능력시험',
+  '고인물능력시험 기출문제를 분야, 과목, 학년도, 문항 번호로 골라 풀고 정답과 오답률을 확인하세요.',
+);
 
 export default function Page() {
   return (

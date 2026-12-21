@@ -1,7 +1,11 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/app/site';
 import { PublicShell } from '@/features/home/public-shell';
 
-export const metadata: Metadata = { title: '기타 문의 · GameSAT' };
+export const metadata = pageMetadata(
+  '/contact',
+  '기타 문의 · GameSAT',
+  'GameSAT 고인물능력시험 문항 오류 제보와 기타 문의 방법을 안내합니다.',
+);
 
 export default function Page() {
   return (

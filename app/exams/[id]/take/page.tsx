@@ -1,5 +1,6 @@
 import { getExam, staticParams } from '@/features/catalog';
 import { Session } from '@/features/session/session';
+export const metadata = { robots: { index: false } };
 export const dynamicParams = false;
 export function generateStaticParams() {
   return staticParams();

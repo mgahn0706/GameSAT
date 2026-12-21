@@ -1,5 +1,6 @@
 import { getExam, staticParams } from '@/features/catalog';
 import { Result } from '@/features/results/result';
+export const metadata = { robots: { index: false } };
 export const dynamicParams = false;
 export function generateStaticParams() {
   return staticParams();
