@@ -76,10 +76,6 @@ export function Detail({ exam: e }: { exam: Exam }) {
                 </a>
               </Button>
             </div>
-            <p className="text-sm text-muted-foreground">
-              답안과 성적표는 현재 탭을 닫을 때까지 유지됩니다. 시험을 시작하면 타이머가 작동합니다. 제한 시간이 지나도 답안을 수정하고 제출할 수
-              있습니다.
-            </p>
           </div>
         </div>
         <Cuts summary={summary} distribution={distribution} max={e.max} connected={!!stats} />
