@@ -16,7 +16,6 @@ const problems = exams.flatMap((exam) =>
     exam,
     index,
     number: index + 1,
-    title: exam.problems?.[index + 1]?.title ?? `${index + 1}번 문제`,
     tags: exam.problems?.[index + 1]?.tags ?? [],
   })),
 );
@@ -26,21 +25,44 @@ type Filters = {
   year: string;
   number: string;
   tag: string;
-  query: string;
+  category: string;
   order: string;
 };
-const initial: Filters = { subject: '', year: '', number: '', tag: '', query: '', order: 'recent' };
+const initial: Filters = { subject: '', year: '', number: '', tag: '', category: '', order: 'recent' };
 const gap = 12;
 const alphabetic = (values: string[]) =>
   [...new Set(values)].sort((a, b) => a.localeCompare(b, 'ko'));
-const subjects = alphabetic(problems.map(({ exam }) => exam.subject));
+const categories = alphabetic(exams.map(exam => exam.category));
 
 type Stats = QuestionStats | null | undefined;
 
-function WrongRate({ item, stats }: { item: Problem; stats: Stats }) {
+function wrongRate(item: Problem, stats: Stats) {
   const tally = stats?.[item.exam.id]?.[item.index];
+  return tally?.total ? tally.wrong / tally.total : null;
+}
+
+function compareProblems(a: Problem, b: Problem, order: string, stats: Stats) {
+  if (order === 'wrongHigh' || order === 'wrongLow') {
+    const left = wrongRate(a, stats);
+    const right = wrongRate(b, stats);
+    if (left !== right) {
+      if (left === null) return 1;
+      if (right === null) return -1;
+      return order === 'wrongHigh' ? right - left : left - right;
+    }
+  }
+  return (
+    (order === 'points' ? b.exam.points[b.index] - a.exam.points[a.index] : 0) ||
+    (order === 'oldest' ? a.exam.year - b.exam.year : b.exam.year - a.exam.year) ||
+    a.exam.subject.localeCompare(b.exam.subject, 'ko') ||
+    a.number - b.number
+  );
+}
+
+function WrongRate({ item, stats }: { item: Problem; stats: Stats }) {
   if (stats === undefined) return <RateSkeleton />;
-  const rate = tally?.total ? (100 * tally.wrong / tally.total).toFixed(1) + '%' : null;
+  const fraction = wrongRate(item, stats);
+  const rate = fraction === null ? null : (fraction * 100).toFixed(1) + '%';
   return (
     <span className="text-xs tabular-nums text-muted-foreground">
       오답률 {rate ?? (stats === null ? '—' : '집계 전')}
@@ -105,11 +127,11 @@ function ExamCards({ items, onOpen, stats }: {
         className="group flex min-h-0 flex-1 flex-col [@media(max-height:500px)]:flex-row text-left focus-visible:-outline-offset-2"
         onClick={() => onOpen(item)}
       >
-        <span className="flex w-full items-center gap-2 border-b bg-muted px-3 py-2 text-sm group-hover:bg-accent [@media(max-height:500px)]:w-32 [@media(max-height:500px)]:flex-col [@media(max-height:500px)]:justify-center [@media(max-height:500px)]:gap-1 [@media(max-height:500px)]:border-r [@media(max-height:500px)]:border-b-0">
-          <span className="text-xs tabular-nums text-muted-foreground">{exam.year}학년도</span>
+        <span className="flex w-full items-center gap-2 border-b bg-muted max-sm:gap-1 max-sm:px-1.5 max-sm:py-1 max-sm:text-xs px-3 py-2 text-sm group-hover:bg-accent [@media(max-height:500px)]:w-24 [@media(max-height:500px)]:py-0 [@media(max-height:500px)]:[&>span]:max-w-full [@media(max-height:500px)]:flex-col [@media(max-height:500px)]:justify-center [@media(max-height:500px)]:gap-1 [@media(max-height:500px)]:border-r [@media(max-height:500px)]:border-b-0">
+          <span className="text-xs tabular-nums text-muted-foreground">{exam.year}<span className="max-sm:hidden">학년도</span></span>
           <span className="truncate font-semibold">{exam.subject}</span>
           <span className="ml-auto shrink-0 font-bold tabular-nums [@media(max-height:500px)]:ml-0">{item.number}번</span>
-          <ChevronRight size={15} className="[@media(max-height:500px)]:hidden" aria-hidden />
+          <ChevronRight size={15} className="max-sm:hidden [@media(max-height:500px)]:hidden" aria-hidden />
         </span>
         <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden p-2">
           {doc ? (
@@ -121,7 +143,7 @@ function ExamCards({ items, onOpen, stats }: {
           ) : <QuestionSkeleton />}
         </div>
       </button>
-      <div className="flex shrink-0 items-center justify-between border-t pl-3 pr-1">
+      <div className="flex shrink-0 items-center justify-between border-t pl-3 pr-1 max-sm:px-1 max-sm:[&_button]:px-0 max-sm:[&_button]:text-xs max-sm:[&_span]:text-[11px]">
         <WrongRate item={item} stats={stats} />
         <RevealAnswer item={item} />
       </div>
@@ -141,10 +163,11 @@ export function ProblemBrowser() {
     if (!list.current) return;
     const observer = new ResizeObserver(([entry]) => {
       const available = entry.contentRect.height - (pagination.current?.offsetHeight ?? 0);
-      const columns = Math.min(3, Math.max(1, Math.floor((entry.contentRect.width + gap) / (280 + gap))));
-      const rows = Math.max(1, Math.floor((available + gap) / (200 + gap)));
+      const compact = entry.contentRect.width < 572;
+      const columns = entry.contentRect.width >= 864 ? 3 : 2;
+      const rows = Math.max(1, Math.floor((available + gap) / ((compact ? 155 : 200) + gap)));
       const height = Math.floor((available + gap) / rows) - gap;
-      setLayout({ columns, rows, height: Math.max(72, Math.min(360, height)) });
+      setLayout({ columns, rows, height: Math.max(96, Math.min(360, height)) });
     });
     observer.observe(list.current);
     return () => observer.disconnect();
@@ -157,35 +180,31 @@ export function ProblemBrowser() {
   }
   const dialog = useRef<HTMLDialogElement>(null);
 
-  const inSubject = problems.filter(
+  const inCategory = problems.filter(({ exam }) => !filters.category || exam.category === filters.category);
+  const subjects = alphabetic(inCategory.map(({ exam }) => exam.subject));
+  const inSubject = inCategory.filter(
     ({ exam }) => !filters.subject || exam.subject === filters.subject,
   );
   const years = [...new Set(inSubject.map(({ exam }) => exam.year))].sort((a, b) => b - a);
   const inYear = inSubject.filter(
     ({ exam }) => !filters.year || String(exam.year) === filters.year,
   );
-  const tags = alphabetic(inYear.flatMap((problem) => problem.tags));
-  const query = filters.query.trim().toLowerCase();
-  const results = inYear
-    .filter(
-      (problem) =>
-        (!filters.number || String(problem.number) === filters.number) &&
-        (!filters.tag || problem.tags.includes(filters.tag)) &&
-        [problem.title, problem.exam.subject, ...problem.tags]
-          .join(' ')
-          .toLowerCase()
-          .includes(query),
-    )
-    .sort(
-      (a, b) =>
-        (filters.order === 'oldest' ? a.exam.year - b.exam.year : b.exam.year - a.exam.year) ||
-        a.exam.subject.localeCompare(b.exam.subject, 'ko') ||
-        a.number - b.number,
-    );
+  const tags = filters.subject ? alphabetic(inYear.flatMap((problem) => problem.tags)) : [];
+  const tagged = inYear.filter(problem => !filters.tag || problem.tags.includes(filters.tag));
+  const numbers = [...new Set(tagged.map(problem => problem.number))].sort((a, b) => a - b);
+  const results = tagged
+    .filter(problem => !filters.number || String(problem.number) === filters.number)
+    .sort((a, b) => compareProblems(a, b, filters.order, stats));
   const totalPages = Math.ceil(results.length / pageSize);
   const visible = results.slice(page * pageSize, (page + 1) * pageSize);
 
-  const groups = Object.groupBy(visible, (item) => item.exam.id);
+  // Only adjacent cards can share a PDF without changing the sorted reading order.
+  const groups: Problem[][] = [];
+  for (const item of visible) {
+    const last = groups.at(-1);
+    if (last && last[0].exam === item.exam) last.push(item);
+    else groups.push([item]);
+  }
 
   function update(patch: Partial<Filters>) {
     setFilters((current) => ({ ...current, ...patch }));
@@ -197,11 +216,19 @@ export function ProblemBrowser() {
 
   return (
     <section className="mt-2 [@media(max-height:500px)]:mt-0 flex min-h-0 flex-1 flex-col border-t-2 border-black">
-      <div className="grid grid-cols-2 gap-2 py-2 sm:grid-cols-3 [@media(max-height:360px)]:grid-cols-6 [@media(min-height:361px)_and_(max-height:500px)]:grid-cols-3 [@media(max-height:500px)]:[&_select]:h-8 lg:grid-cols-6 [&_input]:min-w-0 [&_input]:border [&_input]:px-2 [&_input]:text-sm">
+      <div className={`grid grid-cols-2 gap-2 py-2 [@media(max-height:500px)]:grid-cols-4 [@media(max-height:500px)]:py-0 [@media(max-height:500px)]:[&_select]:h-8 ${tags.length ? 'sm:grid-cols-5' : 'sm:grid-cols-4'}`}>
+        <NativeSelect
+          aria-label="분야"
+          value={filters.category}
+          onChange={e => update({ ...initial, category: e.target.value, order: filters.order })}
+        >
+          <option value="">전체 분야</option>
+          {categories.map(category => <option key={category}>{category}</option>)}
+        </NativeSelect>
         <NativeSelect
           aria-label="게임·과목"
           value={filters.subject}
-          onChange={(e) => update({ subject: e.target.value, year: '', tag: '' })}
+          onChange={(e) => update({ subject: e.target.value, year: '', tag: '', number: '' })}
         >
           <option value="">전체 게임·과목</option>
           {subjects.map((subject) => (
@@ -211,7 +238,7 @@ export function ProblemBrowser() {
         <NativeSelect
           aria-label="학년도"
           value={filters.year}
-          onChange={(e) => update({ year: e.target.value, tag: '' })}
+          onChange={(e) => update({ year: e.target.value, tag: '', number: '' })}
         >
           <option value="">전체 학년도</option>
           {years.map((year) => (
@@ -220,43 +247,48 @@ export function ProblemBrowser() {
             </option>
           ))}
         </NativeSelect>
-        <input
+        <NativeSelect
           aria-label="문항 번호"
-          inputMode="numeric"
-          placeholder="문항 번호"
           value={filters.number}
-          onChange={(e) => update({ number: e.target.value.replace(/\D/g, '').replace(/^0+/, '') })}
-        />
-        <NativeSelect
-          aria-label="태그"
-          value={filters.tag}
-          onChange={(e) => update({ tag: e.target.value })}
+          onChange={e => update({ number: e.target.value })}
         >
-          <option value="">전체 태그</option>
-          {tags.map((tag) => (
-            <option key={tag}>{tag}</option>
-          ))}
+          <option value="">전체 번호</option>
+          {numbers.map(n => <option key={n} value={n}>{n}번</option>)}
         </NativeSelect>
-        <input
-          aria-label="문제 검색"
-          type="search"
-          placeholder="문제 제목·태그 검색"
-          value={filters.query}
-          onChange={(e) => update({ query: e.target.value })}
-        />
-        <NativeSelect
-          aria-label="정렬"
-          value={filters.order}
-          onChange={(e) => update({ order: e.target.value })}
-        >
-          <option value="recent">최신 학년도순</option>
-          <option value="oldest">오래된 학년도순</option>
-        </NativeSelect>
+        {tags.length > 0 && (
+          <NativeSelect
+            aria-label="태그"
+            value={filters.tag}
+            onChange={(e) => update({ tag: e.target.value, number: '' })}
+          >
+            <option value="">전체 태그</option>
+            {tags.map((tag) => (
+              <option key={tag}>{tag}</option>
+            ))}
+          </NativeSelect>
+        )}
       </div>
-
-      <p className="border-b pb-2 [@media(max-height:500px)]:pb-0 text-sm text-muted-foreground" aria-live="polite">
-        {results.length}문항
-      </p>
+      <div className="mb-2 flex items-center gap-3 text-sm [@media(max-height:500px)]:mb-0">
+        <span aria-live="polite" className="font-semibold">{results.length}문항</span>
+        <button type="button" className="min-h-8 text-xs text-muted-foreground underline disabled:opacity-50"
+          disabled={!filters.tag && !filters.category && !filters.subject && !filters.year && !filters.number && filters.order === initial.order}
+          onClick={() => { setFilters(initial); setOffset(0); }}>
+          초기화
+        </button>
+        <div className="ml-auto">
+          <NativeSelect
+            aria-label="정렬" className="h-8 text-xs"
+            value={filters.order}
+            onChange={(e) => update({ order: e.target.value })}
+          >
+            <option value="recent">최신 학년도순</option>
+            <option value="wrongHigh" disabled={!stats}>오답률 높은 순</option>
+            <option value="wrongLow" disabled={!stats}>오답률 낮은 순</option>
+            <option value="points">배점 높은 순</option>
+            <option value="oldest">오래된 학년도순</option>
+          </NativeSelect>
+        </div>
+      </div>
       <div ref={list} className="flex min-h-0 flex-1 flex-col">
         <div className="min-h-0 overflow-y-auto">
           {visible.length ? (
@@ -268,8 +300,8 @@ export function ProblemBrowser() {
                 gridAutoRows: layout.height,
               }}
             >
-              {Object.entries(groups).map(([id, items]) => (
-                <ExamCards key={id} items={items!} stats={stats} onOpen={openProblem} />
+              {groups.map((items) => (
+                <ExamCards key={items[0].exam.id + '-' + items[0].number} items={items} stats={stats} onOpen={openProblem} />
               ))}
             </ul>
           ) : (
